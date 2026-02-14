@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Per Nic ❤️</title>
+
+<style>
+/* General body styles */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ff4e8a, #ff9ecf);
+    color: white;
+}
+
+/* First screen: main container centered full height */
+.container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+h1 {
+    font-size: 3em;
+    margin-bottom: 40px;
+}
+
+/* Buttons styles */
+button {
+    padding: 20px 50px;
+    font-size: 24px;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: 0.3s ease;
+    position: relative;
+    margin: 10px;
+}
+
+#yesBtn {
+    background: white;
+    color: #ff4e8a;
+}
+
+#noBtn {
+    background: #ff2e63;
+    color: white;
+}
+
+/* Second page: Ending screen */
+.ending {
+    display: none;
+    min-height: 100vh;
+    padding: 40px 20px;
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+/* Bigger image, card feeling */
+.image-container {
+    width: 320px;
+    height: 320px;
+    max-width: 70vw;
+    max-height: 70vw;
+    overflow: hidden;
+    border-radius: 24px;
+    margin: 20px auto 30px auto;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    border: 3px solid rgba(255,255,255,0.8);
+}
+
+.image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Text under image: letter style */
+.love-text {
+    font-size: 20px;
+    line-height: 1.8;
+    max-width: 650px;
+    margin: 0 auto;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 20px 24px;
+    border-radius: 18px;
+    backdrop-filter: blur(4px);
+}
+
+/* First line a bit stronger */
+.love-text .greeting {
+    font-weight: bold;
+    font-size: 22px;
+}
+
+/* Fireworks canvas */
+#fireworksCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    h1 {
+        font-size: 2.1em;
+        margin-bottom: 25px;
+    }
+    button {
+        padding: 14px 34px;
+        font-size: 18px;
+    }
+    .love-text {
+        font-size: 17px;
+        line-height: 1.7;
+        padding: 16px 18px;
+    }
+    .image-container {
+        width: 70vw;
+        height: 70vw;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- Canvas pour les feux d'artifice -->
+<canvas id="fireworksCanvas"></canvas>
+
+<!-- First page: Ask out -->
+<div class="container" id="mainContent">
+    <h1>Nic, vuoi essere il mio Valentino? 💖</h1>
+    <button id="yesBtn">SÌ 💕</button>
+    <button id="noBtn">No 😢</button>
+</div>
+
+<!-- Second page: Ending -->
+<div class="ending" id="endingScreen">
+    <h1>Ti amo ❤️</h1>
+
+    <div class="image-container">
+        <!-- Mets ici le vrai nom de ton image -->
+        <img src="image.jpg" alt="Nic et David">
+    </div>
+
+    <div class="love-text">
+        <div class="greeting">Cara Nic,</div>
+        <br>
+        <p>
+        Malheureusement, on ne peut pas vraiment fêter ce jour comme il faut,
+        mais je vais quand même faire de mon mieux.
+        Je n’ai peut-être pas assez de lignes pour te dire à quel point je t’aime
+        et combien j’aime partager ma vie avec toi.
+        </p>
+        <p>
+        Le soutien que tu me donnes est énorme et si j’arrive à suivre mes ambitions,
+        c’est parce qu’elles commencent par toi.
+        Cette année est mouvementée pour chacun de notre côté
+        et je veux te dire que cela fait partie de notre chemin.
+        </p>
+        <p>
+        Alors allons vers l’avant ensemble et, même si toi ou moi pouvons tomber,
+        une chose que je sais, c’est que je ne te lâcherai pas.
+        </p>
+    </div>
+</div>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const ending = document.getElementById("endingScreen");
+const main = document.getElementById("mainContent");
+const canvas = document.getElementById("fireworksCanvas");
+const ctx = canvas.getContext("2d");
+
+// Italian hover messages
+const messages = [
+    "Oh no, non puoi dire di no! 😘",
+    "Prova di nuovo… 💖",
+    "Dai, Nic, sii gentile! 😊",
+    "Non scappare! 💕",
+    "Ancora una volta… 😍",
+    "Ti prego, SÌ! 🥰",
+    "Non arrenderti così presto! 💗",
+    "Ancora un tentativo… 💌",
+    "Mi fai soffrire 😢",
+    "Ultima possibilità! ❤️"
+];
+
+let noCount = 0;
+let canMove = true;
+
+// Resize canvas
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+// Simple fireworks system
+const particles = [];
+
+function random(min, max) {
+    return Math.random() * (max - min) + min;
+}
+
+function createFirework(x, y) {
+    const colors = ["#fffa9e","#ffecd2","#ffffff","#ff9ecf","#ffd1ff","#c4f5ff"];
+    for (let i = 0; i < 60; i++) {
+        particles.push({
+            x,
+            y,
+            angle: random(0, Math.PI * 2),
+            speed: random(2, 6),
+            radius: random(2, 4),
+            alpha: 1,
+            decay: random(0.01, 0.03),
+            color: colors[Math.floor(Math.random() * colors.length)]
+        });
+    }
+}
+
+function updateFireworks() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach((p, index) => {
+        const vx = Math.cos(p.angle) * p.speed;
+        const vy = Math.sin(p.angle) * p.speed + 0.4; // gravité légère
+
+        p.x += vx;
+        p.y += vy;
+        p.speed *= 0.97;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+            particles.splice(index, 1);
+            return;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    });
+
+    requestAnimationFrame(updateFireworks);
+}
+updateFireworks();
+
+// Move No button on hover
+noBtn.addEventListener("mouseenter", () => {
+    if (!canMove) return;
+
+    if (noCount < 10) {
+        noCount++;
+        canMove = false;
+
+        const rect = noBtn.getBoundingClientRect();
+        const margin = 20;
+        const maxX = window.innerWidth - rect.width - margin;
+        const maxY = window.innerHeight - rect.height - margin;
+        const x = Math.random() * maxX + margin / 2;
+        const y = Math.random() * maxY + margin / 2;
+
+        noBtn.style.position = "fixed";
+        noBtn.style.left = x + "px";
+        noBtn.style.top = y + "px";
+
+        // Temporary message
+        const msg = document.createElement("div");
+        msg.innerText = messages[noCount - 1];
+        msg.style.position = "fixed";
+        msg.style.top = "20px";
+        msg.style.left = "50%";
+        msg.style.transform = "translateX(-50%)";
+        msg.style.background = "rgba(255,255,255,0.8)";
+        msg.style.color = "#ff4e8a";
+        msg.style.padding = "10px 20px";
+        msg.style.borderRadius = "20px";
+        msg.style.fontWeight = "bold";
+        msg.style.zIndex = "1000";
+        document.body.appendChild(msg);
+
+        setTimeout(() => {
+            document.body.removeChild(msg);
+            canMove = true;
+        }, 1500);
+
+    } else if (noCount === 10) {
+        noBtn.style.display = "none";
+        noCount++;
+    }
+});
+
+// Show ending page when Yes clicked + fireworks
+yesBtn.addEventListener("click", () => {
+    main.style.display = "none";
+    ending.style.display = "block";
+    window.scrollTo(0, 0);
+
+    // Lancer plusieurs feux d'artifice
+    const launches = 5;
+    for (let i = 0; i < launches; i++) {
+        setTimeout(() => {
+            const x = random(canvas.width * 0.2, canvas.width * 0.8);
+            const y = random(canvas.height * 0.2, canvas.height * 0.5);
+            createFirework(x, y);
+        }, i * 400);
+    }
+});
+</script>
+
+</body>
+</html>
